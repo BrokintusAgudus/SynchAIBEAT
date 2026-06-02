@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SynchroBeat AI - Painel de Controle e Simulação Premium v1.3.0</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        
+        <!-- Header -->
+        <header class="main-header">
+            <div class="logo-area">
+                <span class="pulse-dot" id="header-pulse"></span>
+                <h1>SynchroBeat <span class="gradient-text">AI</span></h1>
+            </div>
+            <div class="game-status-widget">
+                <span class="icon">🎮</span>
+                <span>Foco: <strong id="header-active-game">Nenhum</strong></span>
+                <span class="status-dot offline" id="game-status-led"></span>
+            </div>
+            <div class="badge-row">
+                <div class="badge live-badge offline" id="sync-badge">Demo Offline</div>
+                <div class="badge font-mono">v1.3.0-SaaS</div>
+            </div>
+        </header>
+
+        <!-- Main Dashboard Grid -->
+        <main class="dashboard-grid">
+            
+            <!-- Coluna 1: Simulador de Gameplay (Inputs) -->
+            <section class="card game-simulator-card">
+                <div class="card-header">
+                    <span class="icon">🎮</span>
+                    <h2>Simulador de Gameplay</h2>
+                </div>
+                <p class="card-desc">Simule parâmetros do jogo em tempo real para ver como os agentes reagem instantaneamente.</p>
+                
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>Pontos de Vida (HP)</span>
+                        <span id="hp-value" class="value-highlight">100%</span>
+                    </div>
+                    <div class="slider-wrapper">
+                        <input type="range" id="hp-slider" min="0" max="100" value="100" class="custom-slider">
+                        <div class="slider-track-fill" id="hp-fill"></div>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>Ações por Minuto (APM)</span>
+                        <span id="apm-value" class="value-highlight">45 APM</span>
+                    </div>
+                    <div class="slider-wrapper">
+                        <input type="range" id="apm-slider" min="0" max="300" value="45" class="custom-slider">
+                        <div class="slider-track-fill" id="apm-fill"></div>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>Volume/Ruído do Jogo</span>
+                        <span id="audio-value" class="value-highlight">-35 dB</span>
+                    </div>
+                    <div class="slider-wrapper">
+                        <input type="range" id="audio-slider" min="-60" max="0" value="-35" class="custom-slider">
+                        <div class="slider-track-fill" id="audio-fill"></div>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button id="btn-combat" class="btn btn-secondary">⚡ Simular Combate Rápido</button>
+                    <button id="btn-boss" class="btn btn-danger">💀 Simular Chefe Crítico</button>
+                    <button id="btn-menu" class="btn btn-primary">💤 Voltar ao Menu/Loading</button>
+                </div>
+            </section>
+
+            <!-- Coluna 2: Status do Ecossistema Multi-Agente -->
+            <section class="card agent-status-card">
+                <div class="card-header card-header-ai" id="agent-card-header">
+                    <div class="header-title">
+                        <span class="icon">🧠</span>
+                        <h2>Status dos Agentes</h2>
+                    </div>
+                    <!-- Interruptor Ligar/Desligar da IA -->
+                    <div class="ai-toggle-wrapper">
+                        <span class="ai-label" id="ai-status-label">IA Ativa</span>
+                        <label class="ai-switch">
+                            <input type="checkbox" id="ai-toggle-checkbox" checked>
+                            <span class="ai-slider"></span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="agents-vertical-stack">
+                    <!-- GPA -->
+                    <div class="agent-box" id="agent-gpa">
+                        <div class="agent-box-header">
+                            <span class="agent-status-indicator active" id="gpa-status-indicator"></span>
+                            <h3>Game Perception Agent (GPA)</h3>
+                        </div>
+                        <div class="agent-metrics">
+                            <div class="metric"><span class="label">Sensoriamento:</span> <span class="val" id="gpa-sense">Ativo (1.0s)</span></div>
+                            <div class="metric"><span class="label">Sobrecarga CPU:</span> <span class="val success">&lt; 0.8%</span></div>
+                        </div>
+                    </div>
+
+                    <!-- MCA -->
+                    <div class="agent-box" id="agent-mca">
+                        <div class="agent-box-header">
+                            <span class="agent-status-indicator active" id="mca-status-indicator"></span>
+                            <h3>Mood & Context Agent (MCA)</h3>
+                        </div>
+                        <div class="agent-metrics">
+                            <div class="metric"><span class="label">Intensidade Dramática:</span> <span class="val font-mono" id="mca-intensity">18%</span></div>
+                            <div class="metric"><span class="label">Estado Calculado:</span> <span class="val badge-state status-exploring" id="mca-state">Exploração</span></div>
+                        </div>
+                    </div>
+
+                    <!-- MCRA -->
+                    <div class="agent-box" id="agent-mcra">
+                        <div class="agent-box-header">
+                            <span class="agent-status-indicator active" id="mcra-status-indicator"></span>
+                            <h3>Music Controller Agent (MCRA)</h3>
+                        </div>
+                        <div class="agent-metrics">
+                            <div class="metric"><span class="label">Conexão Spotify:</span> <span class="val warning" id="mcra-conn">Simulado (OAuth Pendente)</span></div>
+                            <div class="metric"><span class="label">Ação Atual:</span> <span class="val" id="mcra-action">Pronto</span></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Coluna 3: Player Spotify Inteligente -->
+            <section class="card spotify-player-card">
+                <div class="card-header">
+                    <span class="icon">🎵</span>
+                    <h2>Spotify Controller Player</h2>
+                </div>
+                
+                <div class="player-wrapper">
+                    <!-- Dynamic Music Disc -->
+                    <div class="disc-container">
+                        <div class="vinyl-disc" id="vinyl-element">
+                            <div class="vinyl-center" id="vinyl-center-art"></div>
+                        </div>
+                    </div>
+
+                    <div class="track-details">
+                        <h3 id="track-name">Starlight Wanderer</h3>
+                        <p id="artist-name">SynchroBeat AI - Exploring</p>
+                        
+                        <!-- Barra de Seek Interativa -->
+                        <div class="playback-bar-wrapper">
+                            <span class="time-label" id="current-time">0:00</span>
+                            <div class="slider-wrapper track-seek-wrapper">
+                                <input type="range" id="track-seek-slider" min="0" max="100" value="0" class="custom-slider track-seek-slider">
+                                <div class="slider-track-fill" id="track-seek-fill" style="width: 0%;"></div>
+                            </div>
+                            <span class="time-label" id="total-time">3:20</span>
+                        </div>
+
+                        <!-- Botoes de Controle Remoto Interativo -->
+                        <div class="playback-controls">
+                            <button class="ctrl-btn" id="ctrl-prev" title="Anterior">⏮️</button>
+                            <button class="ctrl-btn play-pause-btn" id="ctrl-toggle" title="Play/Pause">⏸️</button>
+                            <button class="ctrl-btn" id="ctrl-next" title="Próxima">⏭️</button>
+                        </div>
+
+                        <div class="music-stats">
+                            <span class="badge-bpm" id="badge-bpm">95 BPM</span>
+                            <span class="badge-volume" id="badge-volume">Volume: 70%</span>
+                        </div>
+
+                        <!-- Slider de Controle de Volume do Player -->
+                        <div class="remote-vol-container">
+                            <span class="icon-vol">🔊</span>
+                            <div class="slider-wrapper remote-vol-wrapper">
+                                <input type="range" id="remote-volume-slider" min="0" max="100" value="70" class="custom-slider">
+                                <div class="slider-track-fill" id="remote-vol-fill" style="width: 70%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Audio Wave Visualization -->
+                    <div class="audio-visualizer" id="visualizer-bars">
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Coluna 4: Painel de Autonomia Avançada & Ajustes de IA -->
+            <section class="card autonomy-settings-card">
+                <div class="card-header">
+                    <span class="icon">⚙️</span>
+                    <h2>Painel de Autonomia & Ajustes de IA</h2>
+                </div>
+                <p class="card-desc">Personalize o comportamento de curadoria musical, nível de sensibilidade e gerencie seus jogos.</p>
+                
+                <div class="settings-container">
+                    
+                    <div class="control-group">
+                        <label class="control-label" for="music-style-select">
+                            <span>Estilo Musical Dominante</span>
+                        </label>
+                        <select id="music-style-select" class="custom-select">
+                            <option value="awesome-mix">🎵 Retro Awesome Mix (70s/80s Pop/Rock)</option>
+                            <option value="cyberpunk-synthwave">⚡ Cyberpunk Synthwave (Industrial Electro)</option>
+                            <option value="electro-indie">🎸 Electro-Indie & Alt-Rock (Modern)</option>
+                            <option value="hard-rock-metal">💀 Hard-Rock & Glam Metal (Arena)</option>
+                        </select>
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span>Grau de Liberdade Criativa</span>
+                            <span id="freedom-label" class="value-highlight">Equilibrado</span>
+                        </div>
+                        <div class="slider-wrapper steps-slider-wrapper">
+                            <input type="range" id="freedom-slider" min="1" max="3" value="2" class="custom-slider steps-slider">
+                            <div class="slider-track-fill" id="freedom-fill" style="width: 50%;"></div>
+                        </div>
+                        <div class="slider-steps-labels">
+                            <span>Clássico</span>
+                            <span>Equilibrado</span>
+                            <span>Aventura</span>
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span>Tempo de Reação (Sensibilidade)</span>
+                            <span id="sensitivity-label" class="value-highlight">Padrão</span>
+                        </div>
+                        <div class="slider-wrapper steps-slider-wrapper">
+                            <input type="range" id="sensitivity-slider" min="1" max="3" value="2" class="custom-slider steps-slider">
+                            <div class="slider-track-fill" id="sensitivity-fill" style="width: 50%;"></div>
+                        </div>
+                        <div class="slider-steps-labels">
+                            <span>Rápido (1s)</span>
+                            <span>Padrão (6s)</span>
+                            <span>Estável (12s)</span>
+                        </div>
+                    </div>
+
+                    <div class="control-group inline-toggle-group">
+                        <div class="control-label">
+                            <span>Mixer de Volume Automático</span>
+                        </div>
+                        <label class="ai-switch sm-switch">
+                            <input type="checkbox" id="auto-volume-checkbox" checked>
+                            <span class="ai-slider"></span>
+                        </label>
+                    </div>
+
+                    <!-- NOVO: Gerenciador de Jogos Customizados (Fase 5) -->
+                    <div class="control-group custom-games-manager">
+                        <label class="control-label">
+                            <span>🎮 Cadastrar Jogo Customizado</span>
+                        </label>
+                        <div class="custom-game-inputs">
+                            <input type="text" id="custom-game-name" placeholder="Ex: doom, leagueoflegends..." class="custom-text-input">
+                            <select id="custom-game-style" class="custom-select custom-game-select">
+                                <option value="awesome-mix">Retro Awesome</option>
+                                <option value="cyberpunk-synthwave">Synthwave</option>
+                                <option value="electro-indie">Electro-Indie</option>
+                                <option value="hard-rock-metal">Hard-Rock & Metal</option>
+                            </select>
+                            <button id="btn-save-custom-game" class="btn btn-secondary btn-save-game">Salvar</button>
+                        </div>
+                        <div class="custom-games-list-container">
+                            <ul class="custom-games-list" id="custom-games-list">
+                                <!-- Elementos injetados dinamicamente via JS -->
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="control-group manual-search-group">
+                        <label class="control-label">
+                            <span>Busca e Reprodução Manual (Override)</span>
+                        </label>
+                        <div class="search-input-wrapper">
+                            <input type="text" id="manual-search-input" placeholder="Ex: Queen - Bohemian Rhapsody..." class="custom-text-input">
+                            <button id="btn-manual-play" class="btn btn-secondary btn-search" title="Tocar Faixa">Tocar</button>
+                        </div>
+                        <span class="input-note">*A busca manual suspende temporariamente a sincronização automática.</span>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- Coluna 5: Central de Integração Spotify -->
+            <section class="card spotify-conn-card">
+                <div class="card-header">
+                    <span class="icon">🔌</span>
+                    <h2>Central de Integração Spotify</h2>
+                </div>
+                <p class="card-desc">Monitore a sincronização física OAuth2 e restabeleça o player se estiver inativo.</p>
+                
+                <div class="conn-status-wrapper">
+                    <div class="conn-visual-status" id="conn-visual-status">
+                        <span class="conn-pulse offline" id="conn-pulse"></span>
+                        <div class="conn-text-details">
+                            <h3 id="conn-title">Modo Demonstrativo</h3>
+                            <p id="conn-desc">Aguardando login real para autenticação OAuth2.</p>
+                        </div>
+                    </div>
+
+                    <div class="conn-actions">
+                        <a href="#" target="_blank" id="btn-connect-spotify" class="btn btn-secondary btn-oauth">🔑 Conectar Conta Spotify</a>
+                        <button id="btn-wake-player" class="btn btn-primary btn-wake">🔄 Acordar Dispositivo</button>
+                        <button id="btn-download-sensor" class="btn btn-secondary btn-download" style="background: linear-gradient(135deg, var(--secondary), var(--primary)); border: none; color: white; font-weight: 600;">📥 Baixar Sensor Local (.ps1)</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Painel Inferior: Terminal de Logs de Comunicação dos Agentes com Filtros -->
+            <section class="card terminal-card">
+                <div class="card-header">
+                    <div class="header-left-terminal">
+                        <span class="icon">📟</span>
+                        <h2>Logs de Comunicação</h2>
+                    </div>
+                    <!-- NOVO: Abas de Filtragem de logs (Fase 5) -->
+                    <div class="terminal-filters" id="terminal-filter-tabs">
+                        <button class="filter-tab active" data-filter="all">Todos</button>
+                        <button class="filter-tab" data-filter="gpa">GPA (Sensor)</button>
+                        <button class="filter-tab" data-filter="mca">MCA (IA)</button>
+                        <button class="filter-tab" data-filter="mcra">MCRA (Player)</button>
+                        <button class="filter-tab" data-filter="system">Sistema</button>
+                    </div>
+                    <button id="btn-clear-logs" class="btn-text">Limpar Terminal</button>
+                </div>
+                <div class="terminal-body" id="terminal-logs">
+                    <div class="log-line system">[SYSTEM] SynchroBeat AI inicializado com sucesso.</div>
+                    <div class="log-line gpa">[GPA] Aguardando amostragem de tela...</div>
+                    <div class="log-line mca">[MCA] Iniciado motor de classificação de humor.</div>
+                    <div class="log-line mcra">[MCRA] Escutando barramento de decisões locais...</div>
+                </div>
+            </section>
+
+        </main>
+        
+        <!-- Footer -->
+        <footer class="main-footer">
+            <p>Desenvolvido para o ecossistema <strong>Antigravity AI</strong>. Licença MIT.</p>
+        </footer>
+
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
